@@ -8,15 +8,16 @@ period: Oct 2026 – Nov 2026
 context: ML / NLP Systems
 role: ML / NLP Engineer
 headlineMetric: 100% Hit@1
-summary: Three-stage dual-source retrieval pipeline with DeBERTa-v3-small, FAISS, BM25 RRF, and Qwen2.5-3B QLoRA ablation analysis.
+summary: Three-stage dual-source retrieval pipeline and 5-mode QLoRA ablation exposing how stylistic fine-tuning can silently erode policy recall.
 tags:
   - RAG
   - QLoRA
-  - DeBERTa
-  - FAISS
+  - Reranking
   - Evaluation
+  - Ablation Studies
 repos:
-  - team-project-nlp
+  - name: team-project-nlp
+    url: https://github.com/karolyangqian/team-project-nlp
 metrics:
   - label: Policy Hit@1
     value: 100% (12/12)
@@ -29,11 +30,23 @@ metrics:
 featured: true
 ---
 
-Built a three-stage dual-source retrieval-augmented generation pipeline combining **DeBERTa-v3-small**, **FAISS (`bge-small-en-v1.5`)**, **BM25 RRF**, and a cross-encoder reranker with **Qwen2.5-3B QLoRA (`Q8_0 GGUF`)**.
+## Question
 
-## Key Verified Results
+Surface text-overlap metrics often make small fine-tuned language models look dramatically better. When grounding responses in strict policy documents, does `QLoRA` fine-tuning improve actual factual grounding, or does it merely teach the model to sound right while dropping critical policy clauses?
 
-- Achieved `100%` policy Hit@1 (`12/12`) in retrieval evaluation.
-- Five-mode ablation surfaced an alignment trade-off: naive SFT raised stylistic similarity (`0.21 → 0.61` ROUGE-L) while degrading policy recall (`0.92 → 0.69`, dropping to `0.24` with 2-shot prompting).
+## Mechanism & Pipeline
 
-*Initial Plan 1 content seed sourced from `profile-brief.md`. Ablation chart pending Plan 2.*
+I contributed to a three-stage dual-source retrieval-augmented generation pipeline combining **DeBERTa-v3-small**, dense **FAISS (`bge-small-en-v1.5`)**, lexical **BM25 RRF**, and a cross-encoder reranker feeding a quantized **Qwen2.5-3B QLoRA (`Q8_0 GGUF`)** generator. We ran a structured five-mode ablation separating retrieval recall from generation style.
+
+## Controlled Evidence
+
+- Retrieval achieved **`100%` policy Hit@1 (`12/12`)** on the policy benchmark.
+- Naive SFT boosted stylistic similarity substantially (**`ROUGE-L 0.21 → 0.61`**), yet simultaneously **degraded policy recall from `0.92` down to `0.69`** (collapsing further to **`0.24` with 2-shot prompting**).
+
+## Honest Limit
+
+The policy retrieval benchmark (`12` queries) is small and cannot measure rare multi-hop contradictions or long-context synthesis across conflicting policy versions. The ablation clearly flags a regression pattern, though broader query coverage is required before generalizing exact recall deltas.
+
+## Next Question
+
+Can retrieval-grounded preference tuning or explicit citation-verification losses preserve `0.90+` clause recall without giving up concise phrasing?

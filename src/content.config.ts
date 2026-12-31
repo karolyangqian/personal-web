@@ -2,6 +2,12 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+const repoSchema = z.object({
+  name: z.string(),
+  url: z.string().url().optional(),
+  note: z.string().optional(),
+});
+
 const workSchema = z.object({
   title: z.string(),
   shortTitle: z.string(),
@@ -15,7 +21,7 @@ const workSchema = z.object({
   headlineMetric: z.string(),
   summary: z.string(),
   tags: z.array(z.string()),
-  repos: z.array(z.string()).default([]),
+  repos: z.array(repoSchema).default([]),
   metrics: z
     .array(
       z.object({

@@ -12,28 +12,41 @@ summary: Cascaded 50 Hz PPO policy and domain randomization for 3D quadrotor con
 tags:
   - Deep RL
   - PPO
-  - FPGA
-  - AMD Kria KR260
-  - Fixed-Point C
+  - Domain Randomization
+  - Quantization
+  - HIL
 repos:
-  - uav-controller-drl
+  - name: uav-controller-drl
+    url: https://github.com/karolyangqian/uav-controller-drl
 metrics:
   - label: Hover Error Cut
-    value: 62.2% (35.6 → 13.5 cm)
+    value: 62.2%
   - label: Quantized Size
     value: 9.36 KB ONNX
   - label: Inference Latency
     value: 1.38 µs
-  - label: Closed-Loop UDP RTT
+  - label: HIL UDP RTT
     value: 0.122 ms
 featured: true
 ---
 
-Cascaded `50 Hz` PPO outer-loop and `500 Hz` rate PID controller trained in MuJoCo and deployed as quantized fixed-point hardware-in-the-loop inference on an **AMD Kria KR260 FPGA**.
+## Question
 
-## Key Verified Results
+Pure end-to-end RL flight policies often oscillate or fail under wind gusts and mass mismatch. Can a compact cascaded policy (`50 Hz` learned outer loop above a classical `500 Hz` rate PID) absorb real-world disturbances while staying small enough for deterministic fixed-point deployment?
 
-- Domain randomization (`2.5 N` wind disturbances, mass shifts) reduced hover error by `62.2%` (`35.6 cm → 13.5 cm`, `85%` success rate).
-- Quantized to `9.36 KB` ONNX / `Q8.8` fixed-point C: `1.38 µs` inference latency, `0.122 ms` closed-loop HIL UDP RTT, and `99.77%` tracking accuracy.
+## Mechanism & Approach
 
-*Initial Plan 1 content seed sourced from `profile-brief.md`. HIL block diagram and step-response plot pending Plan 2.*
+I separated slow semantic stabilization from fast inner attitude damping: a **PPO** outer-loop policy outputs setpoints at `50 Hz` over a `500 Hz` rate PID in MuJoCo, trained with **domain randomization** over `2.5 N` wind disturbances and mass shifts. The resulting compact policy was quantized to `9.36 KB` ONNX and `Q8.8` fixed-point C for closed-loop hardware-in-the-loop (HIL) validation on an AMD Kria KR260 FPGA.
+
+## Controlled Evidence
+
+- Domain randomization cut hover error by **`62.2%`** (`35.6 cm` down to `13.5 cm`, **`85%` success rate**).
+- Fixed-point `Q8.8` inference achieved **`1.38 µs` latency**, **`0.122 ms` closed-loop HIL UDP round-trip time**, and **`99.77%` tracking accuracy** against full precision.
+
+## Honest Limit
+
+These numbers come from MuJoCo dynamics with simulated UDP HIL round-trips rather than free-flight outdoor testing, where sensor noise, motor lag, and battery voltage sag introduce coupled unmodeled effects beyond stationary wind disturbances.
+
+## Next Question
+
+How does replacing fixed domain randomization ranges with online disturbance estimation compare when mass or wind shifts exceed training bounds?
