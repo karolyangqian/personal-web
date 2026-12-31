@@ -60,6 +60,19 @@ const featuredWorks = [
               <span>Explore projects</span>
             </a>
           </div>
+          <div class="pt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
+            {profile.verifiedLinks.map((link) => (
+              <a
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+                class="font-sans text-[0.75rem] font-medium tracking-[0.07em] uppercase text-muted hover:text-ink transition-colors"
+              >
+                {link.label}
+                {link.external ? ' ↗' : ''}
+              </a>
+            ))}
+          </div>
         </div>
 
         <!-- Bottom Verified Metadata Strip (no brackets) -->
