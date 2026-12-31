@@ -61,24 +61,51 @@ import { profile } from '@/data/profile';
       </div>
 
       <div class="border-t border-hairline">
-        {profile.verifiedLinks.map((link) => (
-          <a
-            href={link.href}
-            target={link.external ? '_blank' : undefined}
-            rel={link.external ? 'noopener noreferrer' : undefined}
-            class="group py-4 border-b border-hairline flex items-baseline justify-between gap-4 hover:text-accent-text transition-colors"
-          >
-            <span class="font-sans text-[0.9375rem] font-medium text-ink group-hover:text-accent-text">
-              {link.label}
-            </span>
-            <span class="meta-label group-hover:text-ink transition-colors">
-              {link.handle} {link.external ? '↗' : '→'}
-            </span>
-          </a>
-        ))}
+        {profile.verifiedLinks.map((link) =>
+          link.label === 'Email' ? (
+            <div class="py-4 border-b border-hairline flex flex-wrap items-baseline justify-between gap-4">
+              <a
+                href={link.href}
+                class="font-sans text-[0.9375rem] font-medium text-ink hover:text-accent-text transition-colors"
+              >
+                {link.label}
+              </a>
+              <div class="flex items-baseline gap-4">
+                <a
+                  href={link.href}
+                  class="meta-label hover:text-ink transition-colors"
+                >
+                  {link.handle} →
+                </a>
+                <button
+                  id="copy-email-btn"
+                  type="button"
+                  data-email={profile.email}
+                  class="font-mono text-[0.6875rem] tracking-[0.07em] uppercase text-muted hover:text-ink underline decoration-hairline underline-offset-[4px] cursor-pointer transition-colors"
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+          ) : (
+            <a
+              href={link.href}
+              target={link.external ? '_blank' : undefined}
+              rel={link.external ? 'noopener noreferrer' : undefined}
+              class="group py-4 border-b border-hairline flex items-baseline justify-between gap-4 hover:text-accent-text transition-colors"
+            >
+              <span class="font-sans text-[0.9375rem] font-medium text-ink group-hover:text-accent-text">
+                {link.label}
+              </span>
+              <span class="meta-label group-hover:text-ink transition-colors">
+                {link.handle} {link.external ? '↗' : '→'}
+              </span>
+            </a>
+          )
+        )}
         <div class="py-4 border-b border-hairline flex items-baseline justify-between gap-4">
-          <span class="font-sans text-[0.9375rem] text-muted">CV PDFs</span>
-          <span class="meta-label">Pending sanitized upload (Plan 2)</span>
+          <span class="font-sans text-[0.9375rem] text-muted">Curriculum Vitae</span>
+          <span class="meta-label">Available on request</span>
         </div>
       </div>
     </div>
@@ -131,3 +158,25 @@ import { profile } from '@/data/profile';
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  const btn = document.getElementById('copy-email-btn');
+  if (btn) {
+    btn.addEventListener('click', async () => {
+      const email = btn.getAttribute('data-email');
+      if (!email) return;
+      try {
+        await navigator.clipboard.writeText(email);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.classList.add('text-accent-text');
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('text-accent-text');
+        }, 1800);
+      } catch {
+        btn.textContent = 'Select email';
+      }
+    });
+  }
+</script>

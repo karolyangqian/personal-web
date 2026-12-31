@@ -14,6 +14,11 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+:root {
+  --accent: var(--color-accent);
+  --accent-text: var(--color-accent-text);
+}
+
 @layer base {
   html {
     background-color: var(--color-canvas);
@@ -69,6 +74,12 @@
 
   p {
     text-wrap: pretty;
+  }
+
+  sup,
+  sub {
+    font-size: 0.68em;
+    line-height: 0;
   }
 }
 
@@ -145,7 +156,20 @@
   font-size: 1rem;
   line-height: 1.68;
   color: var(--color-ink);
-  max-width: 64ch;
+  font-variant-numeric: tabular-nums;
+  max-width: 860px;
+}
+
+.prose-editorial > p,
+.prose-editorial > ul,
+.prose-editorial > h2,
+.prose-editorial > h3 {
+  max-width: 66ch;
+}
+
+.prose-editorial .mechanism-stack {
+  max-width: 100%;
+  margin-top: 1.5rem;
 }
 
 .prose-editorial > * + * {
@@ -208,10 +232,126 @@
 .prose-editorial code {
   font-family: var(--font-mono);
   font-size: 0.875em;
-  padding: 0.1em 0.3em;
-  border: 1px solid var(--color-hairline);
-  background-color: rgba(20, 20, 19, 0.025);
+  color: var(--color-ink);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* Quiet editorial KaTeX display math */
+.prose-editorial .katex {
+  font-size: 1.03em;
+  color: var(--color-ink);
+}
+
+/* More proportional superscripts & subscripts globally across KaTeX */
+.katex .msupsub .sizing.reset-size6.size3,
+.katex .msupsub .sizing.reset-size7.size3,
+.katex .msupsub .sizing.reset-size8.size3 {
+  font-size: 0.58em;
+}
+
+.katex .msupsub .sizing.reset-size6.size2,
+.katex .msupsub .sizing.reset-size7.size2 {
+  font-size: 0.48em;
+}
+
+.prose-editorial .katex-display {
+  margin: 1.35rem 0;
+  padding: 1.05rem 0 1.25rem 1.35rem;
+  border-left: 1px solid var(--color-hairline);
+  background-color: transparent;
+  text-align: left;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.prose-editorial .katex-display > .katex {
+  text-align: left;
+}
+
+/* Swiss 1px-hairline editorial tables */
+.editorial-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 1.75rem;
+  margin-bottom: 1.75rem;
+}
+
+.editorial-table-caption {
+  font-family: var(--font-mono);
+  font-size: 0.71875rem;
+  line-height: 1.45;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin-bottom: 0.65rem;
+  display: block;
+}
+
+.editorial-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--color-ink);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.editorial-table th {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-hairline);
   white-space: nowrap;
+}
+
+.editorial-table th:first-child,
+.editorial-table td:first-child {
+  padding-left: 0;
+  white-space: nowrap;
+}
+
+.editorial-table th:last-child,
+.editorial-table td:last-child {
+  padding-right: 0;
+}
+
+.editorial-table th.num,
+.editorial-table td.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.editorial-table td {
+  padding: 0.7rem 0.75rem;
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-hairline);
+  vertical-align: baseline;
+}
+
+.editorial-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.editorial-callout {
+  max-width: 66ch;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 1px solid var(--color-hairline);
+  margin: 1.5rem 0;
+}
+
+.editorial-callout p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.62;
+  color: var(--color-ink);
 }
 
 .prose-editorial a {

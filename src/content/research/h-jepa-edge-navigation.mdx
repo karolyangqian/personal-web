@@ -6,40 +6,240 @@ category: research
 status: Ongoing B.Sc. Thesis
 period: Aug 2026 – Present
 context: B.Sc. Thesis, STEI ITB
-role: Sole Undergraduate Researcher
+role: Algorithmic Design, Training & Closed-Loop Validation
 advisors:
   - Ir. Robithoh Annur, Ph.D.
   - Dr. Anggera Bayuwindra
 headlineMetric: 37.4× Speedup
-summary: Stress-testing hierarchical latent world models (H-JEPA) and sampling-based planning under tight compute budgets.
+summary: Adapting hierarchical latent world models (H-JEPA) to first-person map-free navigation with asynchronous planning and persistence-gated residual reuse.
 tags:
   - World Models
+  - Representation Learning
   - H-JEPA
   - Latent Planning
-  - MPPI
-  - Jetson Orin Nano
+  - Counterfactual Residuals
 repos:
-  - tugas_akhir
-  - h_jepa
-  - cv-assignment-hjepa
+  - name: h_jepa
+    url: https://github.com/karolyangqian/h_jepa
+  - name: cv-assignment-hjepa
+    url: https://github.com/karolyangqian/cv-assignment-hjepa
+  - name: tugas_akhir
+    note: private
 metrics:
-  - label: MPPI Replan Time
-    value: 86–168 ms
-  - label: vs. Gradient Planning
-    value: 1.0–6.3 s
-  - label: INT8 Footprint
-    value: 24–35 MB
-  - label: Conv-VAE / GRU (H=5)
-    value: 22.71 dB PSNR
+  - label: MPPI Replan (160-D)
+    value: 167.8 ms
+  - label: vs. Gradient Cold-Start
+    value: 6,272.5 ms
+  - label: AntMaze L3 Monotonicity
+    value: 0.812 ± 0.029
+  - label: AntMaze L=3 SR (N=10)
+    value: 70.0%
 featured: true
 ---
+import MechanismRow from '@/components/MechanismRow.astro';
 
-Reproducing and stress-testing **H-JEPA** (*Zhang, Terver, Rabbat, LeCun & Balestriero, arXiv:2610.06805, 2026*) alongside latent visual-dynamics baselines for real-time, map-free mobile robot navigation under tight edge compute budgets.
+## Question
 
-## Initial Verified Findings
+Global map-based navigation breaks when corridors close, obstacles move, or maps go stale. Action-chunked policies avoid explicit maps, yet struggle to replan around blind corners without forward lookahead. My B.Sc. thesis asks whether a **hierarchical latent world model** can plan *map-free* from monocular first-person RGB frames under realistic edge compute and disturbance constraints, without sacrificing clean nominal behavior.
 
-- Profiled pretrained H-JEPA (`L = 1, 2, 3`) on **Visual AntMaze** and **OGBench Cube**: gradient-based latent planning requires `1.0–6.3 s/replan`, whereas forward-only **MPPI** runs in `86–168 ms` (`37.4×` speedup, `24–35 MB INT8`), but drops to `0–20%` success in high-dimensional `50D–160D` action spaces.
-- Built and evaluated a **Conv-VAE / GRU** visual-dynamics baseline reaching `22.71 dB` PSNR and `97.2%` cosine similarity at horizon `H = 5`.
-- Architecting a 2-level **ViT-Tiny H-JEPA planner** (`SIGReg` + inverse-dynamics regularization) on **JetAuto / Jetson Orin Nano 8GB**, layered above a `100 Hz` wheel PID and `20 Hz` LiDAR safety stop, targeting `≤ 180 ms` replanning and `≤ 4.5 GB` RAM.
+*(This thesis builds on the base H-JEPA architecture introduced by Zhang, Terver, Rabbat, LeCun & Balestriero, 2026, and takes inspiration from Counterfactual World Models by Balestriero et al., 2026. The breakdown below separates reproduced diagnostics from my own closed-loop design.)*
 
-*Initial Plan 1 content seed sourced from `profile-brief.md`. Narrative depth and interactive visual encoding will be added in Plan 2.*
+## Mechanism & Thesis Architecture
+
+In our capstone split, my scope covers the algorithmic, training, and closed-loop navigation stack, while a teammate designs the hybrid ANN–SNN hardware datapath on FPGA.
+
+<div class="mechanism-stack">
+  <MechanismRow
+    index="01"
+    title="FPV Three-Level Hierarchy"
+    specs={[
+      { label: 'Hierarchy', value: 'L = 3, [1, 2, 2]' },
+      { label: 'Input', value: '128×128 RGB FPV' },
+      { label: 'Backbone', value: 'ViT-Tiny/16' },
+      { label: 'Latent Dim', value: 'D = 192 (64 tokens)' },
+      { label: 'Horizons', value: 'H = (2, 2, 6) at 5 Hz' },
+      { label: 'Action Space', value: '2-DOF (<em>v</em><sub>x</sub>, <em>ω</em><sub>z</sub>)' },
+      { label: 'Regularizers', value: 'SIGReg, IDM, Action-SIGReg' },
+    ]}
+  >
+    <p>
+      Base visual observations and planar unicycle controls are encoded into three temporally separated latent spaces. Rather than reconstructing pixels, each level predicts its own next latent embedding while SIGReg prevents collapse and stop-gradient inverse-dynamics modeling (IDM) keeps moving geometry from being discarded in favor of static backgrounds.
+    </p>
+
+    $$
+    \begin{aligned}
+    z_t^{(\ell)} &= E^{(\ell)}\!\left(z_{t\cdot s_\ell : t\cdot s_\ell + w_\ell}^{(\ell-1)}\right) \\[0.45em]
+    \mathcal{L}_{\mathrm{idm}}^{(\ell)} &= \frac{1}{(T-1)\,d_a}\sum_{t=1}^{T-1}\left\| I^{(\ell)}\!\left(z_t^{(\ell)}, z_{t+1}^{(\ell)}\right) - \mathrm{sg}\!\left[a_t^{(\ell)}\right] \right\|_2^2
+    \end{aligned}
+    $$
+  </MechanismRow>
+
+  <MechanismRow
+    index="02"
+    title="Asynchronous Phase-Lag Projection"
+    specs={[
+      { label: 'Control Rate', value: '5 Hz (Δt = 0.2 s)' },
+      { label: 'Commit Width', value: 'ξ = 2 steps (0.4 s)' },
+      { label: 'L3 Coverage', value: '24 steps (4.8 s)' },
+      { label: 'Subgoals', value: 'K₂ = K₃ = 1' },
+    ]}
+  >
+    <p>
+      Planning takes non-trivial wall-clock time on embedded hardware. To keep receding-horizon replanning synchronized with the moving robot, each new planning cycle rolls the current latent state forward over the committed action prefix before optimizing the next trajectory segment, eliminating phase lag between inference and actuation.
+    </p>
+
+    $$
+    \hat{z}_{t+\xi}^{(1)} = \mathrm{Roll}^{(1)}\!\left(z_t^{(1)},\, a_{0:\xi-1}^{(1),\ast}\right), \qquad
+    \hat{z}_{t+\xi}^{(\ell)} = E^{(\ell)}\!\left(\hat{z}_{t+\xi}^{(\ell-1)}\right), \quad \ell = 2, 3
+    $$
+  </MechanismRow>
+
+  <MechanismRow
+    index="03"
+    title="Persistence-Gated Residual Reuse"
+    isLast={true}
+    specs={[
+      { label: 'Magnitude Gate', value: '‖<em>r̄</em>‖<sub>2</sub> &gt; <em>τ</em><sub>res</sub>' },
+      { label: 'Alignment Gate', value: 'cos(<em>r</em><sub>τ</sub>, <em>r̄</em><sub>τ−1</sub>) &gt; <em>τ</em><sub>cos</sub>' },
+      { label: 'Persistence', value: '<em>k</em><sub>persist</sub> ≥ 3 cycles' },
+      { label: 'Gate Output', value: '<em>g</em><sub>t</sub><sup>res</sup> ∈ {0, 1}' },
+    ]}
+  >
+    <p>
+      Inspired by factual residual reuse in Counterfactual World Models, the Level-1 predictor tracks its one-step latent prediction error and smooths it with an exponential moving average. A binary persistence gate injects that residual back into future predictions only when both magnitude and directional alignment stay active across consecutive cycles, correcting sustained physical disturbances without hurting clean nominal navigation.
+    </p>
+
+    $$
+    r_t = z_t^{(1)} - F^{(1)}\!\left(z_{t-1}^{(1)}, a_{t-1}\right), \qquad
+    \hat{z}_{t+1}^{(1),\mathrm{corr}}(a') = F^{(1)}\!\left(z_t^{(1)}, a'\right) + g_t^{\mathrm{res}}\,\bar{r}_t
+    $$
+  </MechanismRow>
+</div>
+
+## Controlled Preliminary Evidence
+
+Preliminary benchmarks measured prior to closed-loop corridor trials (E1–E6).
+
+<div class="editorial-callout">
+  <p>
+    <strong>Why leave pixel reconstruction:</strong> An early Conv-VAE + GRU baseline (15,000 transitions at 10 Hz) reached 22.71 dB PSNR and 97.2% cosine similarity at $H = 5$, but MSE reconstruction blurred obstacle edges and open-loop drift grew sharply beyond $H > 5$.
+  </p>
+</div>
+
+<div class="editorial-table-wrap">
+  <span class="editorial-table-caption">Table A: Solver Latency vs. Success Rate (L = 3, N = 5, Seed 42)</span>
+  <table class="editorial-table">
+    <thead>
+      <tr>
+        <th>Method</th>
+        <th>Hardware / Precision</th>
+        <th class="num">Latency</th>
+        <th class="num">VRAM</th>
+        <th class="num">AntMaze SR</th>
+        <th class="num">Cube Latency</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Cold-start GD (90 iters)</td>
+        <td>A100, FP32</td>
+        <td class="num">6,272.5 ms</td>
+        <td class="num">872.1 MB</td>
+        <td class="num">60.0%</td>
+        <td class="num">2,347.5 ms</td>
+      </tr>
+      <tr>
+        <td>Warm-start GD (20 iters)</td>
+        <td>L4, FP16</td>
+        <td class="num">2,763.1 ms</td>
+        <td class="num">383.7 MB</td>
+        <td class="num">60.0%</td>
+        <td class="num">1,008.8 ms</td>
+      </tr>
+      <tr>
+        <td>Forward CEM</td>
+        <td>L4, FP16</td>
+        <td class="num">365.3 ms</td>
+        <td class="num">446.2 MB</td>
+        <td class="num">20.0%</td>
+        <td class="num">151.8 ms</td>
+      </tr>
+      <tr>
+        <td>Forward MPPI</td>
+        <td>L4, FP16</td>
+        <td class="num">167.8 ms</td>
+        <td class="num">333.7 MB</td>
+        <td class="num">0.0%</td>
+        <td class="num">85.6 ms</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="meta-label block mt-2">
+    Latency, VRAM, and AntMaze SR measured on Visual AntMaze (160-D); Cube Latency on OGBench Cube (50-D).
+  </span>
+</div>
+
+<div class="editorial-table-wrap">
+  <span class="editorial-table-caption">Table B: Hierarchy Depth &amp; Cost Monotonicity (Visual AntMaze, NVIDIA L4)</span>
+  <table class="editorial-table">
+    <thead>
+      <tr>
+        <th>Level</th>
+        <th class="num">Success Rate (N = 10)</th>
+        <th class="num">Temporal Cost Monotonicity (<span class="normal-case">−ρ<sub>S</sub></span> ± SE)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>L1</td>
+        <td class="num">20.0%</td>
+        <td class="num">0.599 ± 0.037</td>
+      </tr>
+      <tr>
+        <td>L2</td>
+        <td class="num">40.0%</td>
+        <td class="num">0.776 ± 0.028</td>
+      </tr>
+      <tr>
+        <td>L3</td>
+        <td class="num">70.0%</td>
+        <td class="num">0.812 ± 0.029</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="font-sans text-[0.8125rem] leading-[1.55] text-muted block mt-2">
+    Success rates from depth replication (N = 10); −ρ<sub>S</sub> averaged over N = 50 held-out episodes.
+  </span>
+</div>
+
+<div class="editorial-callout">
+  <p>
+    <strong>Training feasibility probe:</strong> Full paper-scale from-scratch training (8.5M clips) projects ~108 h on one NVIDIA L4 (~12.4 GB VRAM at batch 64), motivating a curated 50k–200k transition procedural corpus across 20 randomized layouts.
+  </p>
+</div>
+
+## Honest Limits & Failure Modes
+
+<div class="mechanism-stack">
+  <MechanismRow title="High-dimensional sampling collapse">
+    <p>
+      Forward MPPI dropped to 0.0% SR on 160-D AntMaze and 20.0% on 50-D Cube, while Forward CEM reached 20.0% and 0.0%. Real-time sampling viability therefore depends on shrinking the Level-1 search space to 4-D (2-DOF × $H_1 = 2$).
+    </p>
+  </MechanismRow>
+
+  <MechanismRow title="Abstraction is not a free lunch">
+    <p>
+      On OGBench Cube (used as a negative control for manipulation), $-\rho_S$ decreased with depth ($0.537 \to 0.405 \to 0.346$), pulling flat projected SR down from 30.0% to 16.0% and 10.0%. Higher latent levels only help when task structure supports smooth geometric cost-to-go.
+    </p>
+  </MechanismRow>
+
+  <MechanismRow title="Active closed-loop hypotheses" isLast={true}>
+    <p>
+      Both persistence-gated residual reuse and the $\le 180$ ms closed-loop replanning target remain active thesis hypotheses rather than achieved results. They are scheduled for evaluation on a held-out P-shaped corridor across 50 MuJoCo episodes and 10–15 physical JetAuto runs.
+    </p>
+  </MechanismRow>
+</div>
+
+## Next Question
+
+Does shrinking the action space to 4-D unicycle commands restore forward-only solver reliability without giving up $L = 3$ long-horizon detours, and can a strict directional persistence gate recover performance under asymmetric payloads while leaving nominal trajectories untouched?

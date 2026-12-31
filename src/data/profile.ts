@@ -20,6 +20,7 @@ export interface HonorItem {
 
 export interface SecondaryProject {
   name: string;
+  url?: string;
   period?: string;
   focus: string;
   highlight: string;
@@ -157,11 +158,13 @@ export const profile = {
   secondaryProjects: [
     {
       name: 'world_models',
+      url: 'https://github.com/karolyangqian/world_models',
       focus: 'PyTorch, Conv-VAE, GRU/RSSM, TensorRT',
-      highlight: 'JetAuto latent world-model experiments & Jetson deployment scaffolding.',
+      highlight: 'Initial Conv-VAE and GRU visual-dynamics feasibility study (22.71 dB PSNR, 97.2% cosine similarity at H = 5).',
     },
     {
       name: 'amr_ws',
+      url: 'https://github.com/karolyangqian/amr_ws',
       focus: 'ROS 2 Humble, Docker, Micro-ROS, Teensy, Nav2',
       highlight: 'Autonomous mobile robot stack with dual-YDLidar mapped to Labtek VII (ITB).',
     },

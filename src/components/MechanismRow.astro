@@ -1,0 +1,48 @@
+---
+interface SpecItem {
+  label: string;
+  value: string;
+}
+
+interface Props {
+  index?: string;
+  title: string;
+  specs?: SpecItem[];
+  isLast?: boolean;
+}
+
+const { index, title, specs = [], isLast = false } = Astro.props;
+---
+
+<div
+  class:list={[
+    'grid grid-cols-1 md:grid-cols-[28%_minmax(0,1fr)] gap-y-4 md:gap-x-10 py-8 border-t border-hairline items-start',
+    isLast && 'border-b',
+  ]}
+>
+  <!-- Left column (28%): optional monospace index + title -->
+  <div class="flex flex-col gap-1.5 md:pr-2">
+    {index && <span class="meta-label text-ink">{index}</span>}
+    <h3 class="!mt-0 !pt-0 !border-0 font-editorial text-[1.28rem] sm:text-[1.35rem] leading-[1.22] tracking-[-0.015em] text-ink">
+      {title}
+    </h3>
+  </div>
+
+  <!-- Right column (72%): clean uninterrupted prose, lifted display math, hairline spec strip -->
+  <div class="min-w-0 flex flex-col gap-4 [&>p]:m-0 [&>.katex-display]:my-1">
+    <slot />
+
+    {specs.length > 0 && (
+      <dl class="mt-2 pt-4 border-t border-hairline grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-3.5">
+        {specs.map((item) => (
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <dt class="font-mono text-[0.65625rem] leading-[1.4] tracking-[0.07em] uppercase text-muted">
+              {item.label}
+            </dt>
+            <dd class="font-sans text-[0.875rem] leading-[1.4] font-medium text-ink tabular-nums" set:html={item.value} />
+          </div>
+        ))}
+      </dl>
+    )}
+  </div>
+</div>

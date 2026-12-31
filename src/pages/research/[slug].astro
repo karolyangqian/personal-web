@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import DiagramSlot from '@/components/DiagramSlot.astro';
+import CostGeometryPlot from '@/components/diagrams/CostGeometryPlot';
 import { profile } from '@/data/profile';
 
 export async function getStaticPaths() {
@@ -59,9 +60,25 @@ const { data } = entry;
           )}
           {data.repos.length > 0 && (
             <div class="col-span-2">
-              <dt class="meta-label">Repositories (verify visibility in Plan 2)</dt>
-              <dd class="meta-metric mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                {data.repos.map((repo) => <span>{repo}</span>)}
+              <dt class="meta-label">Repositories</dt>
+              <dd class="meta-metric mt-1 flex flex-wrap gap-x-5 gap-y-1.5">
+                {data.repos.map((repo) =>
+                  repo.url ? (
+                    <a
+                      href={repo.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="underline decoration-hairline underline-offset-[4px] hover:text-accent-text hover:decoration-accent transition-colors"
+                    >
+                      {repo.name} ↗
+                    </a>
+                  ) : (
+                    <span class="text-muted">
+                      {repo.name}
+                      {repo.note ? ` (${repo.note})` : ''}
+                    </span>
+                  )
+                )}
               </dd>
             </div>
           )}
@@ -89,14 +106,25 @@ const { data } = entry;
     )}
 
     <section class="w-full px-5 sm:px-8 lg:px-10 py-14 sm:py-16 border-b border-hairline">
-      <div class="max-w-[920px] mx-auto">
-        <DiagramSlot
-          id={entry.id}
-          figureIndex="Figure"
-          label={data.shortTitle}
-          note="Reserved technical diagram slot. To be designed with paper-to-diagram in Plan 2."
-          caption="Placeholder area reserved for an interactive orthographic/isometric mechanism diagram."
-        />
+      <div class="max-w-[860px] mx-auto">
+        {entry.id === 'h-jepa-edge-navigation' ? (
+          <DiagramSlot
+            id={entry.id}
+            figureIndex="Fig. 01"
+            label="Cost-Geometry Monotonicity Across Hierarchy"
+            showFrame={false}
+            caption="Replication on NVIDIA L4 (seed 42). Temporal cost monotonicity (−ρₛ ± SE) and OGBench Cube SR use N = 50 held-out episodes; Visual AntMaze SR uses N = 10 episodes. Flat projected AntMaze SR progresses 30.0% → 40.0% → 60.0% across L1–L3; Table B reports full hierarchical L3 (70.0%). *The official OGBench Cube L3 config sets level3.horizon = 1, executing two active planning levels (56.0% SR)."
+          >
+            <CostGeometryPlot client:visible />
+          </DiagramSlot>
+        ) : (
+          <DiagramSlot
+            id={entry.id}
+            figureIndex="Figure"
+            label={data.shortTitle}
+            note="Interactive mechanism figure in preparation."
+          />
+        )}
       </div>
     </section>
 

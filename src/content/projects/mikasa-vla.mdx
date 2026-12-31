@@ -8,15 +8,16 @@ period: Aug 2026 – Dec 2026
 context: EL4033 Robotics, ITB
 role: Deep Learning Track Lead
 headlineMetric: 31.7% → 95.0%
-summary: Fine-tuned SmolVLA on 359 dual-UAV MuJoCo episodes and integrated cooperative flow-matching guidance across 940 paired rollouts.
+summary: Fine-tuned SmolVLA on 359 dual-UAV MuJoCo episodes and diagnosed payload-induced collapse before integrating cooperative flow-matching guidance.
 tags:
   - VLA
   - SmolVLA
-  - MuJoCo
-  - Multi-Agent Robotics
   - Flow Matching
+  - Multi-Agent Robotics
+  - Statistical Testing
 repos:
-  - mikasa-vla
+  - name: mikasa-vla
+    url: https://github.com/karolyangqian/mikasa-vla
 metrics:
   - label: Demo Episodes
     value: 359 (51k frames)
@@ -29,11 +30,23 @@ metrics:
 featured: true
 ---
 
-Built a dual-quadrotor slung-beam manipulation benchmark in MuJoCo, collected `359` DART demonstration episodes (`51,000` frames) exported to LeRobot format, and fine-tuned **SmolVLA (`450M`)**.
+## Question
 
-## Key Verified Results
+Vision-language-action (VLA) models are typically evaluated on single-arm tabletop manipulation. How does a compact fine-tuned VLA (SmolVLA, 450M) behave when two coupled quadrotors must cooperatively stabilize and transport a slung beam, especially when payload mass shifts unexpectedly?
 
-- Diagnosed `0%` policy collapse under `0.4–0.6 kg` payload shifts caused by inner-loop sag.
-- Integrated teammates' `Φ_coop` cooperative flow-matching guidance hook and evaluated `940` paired rollouts: task success rose from `31.7%` to `95.0%` (McNemar `p < 0.001`) with only `+5.24 ms` hook overhead.
+## Mechanism & Approach
 
-*Initial Plan 1 content seed sourced from `profile-brief.md`. Demo video and custom visual diagram pending Plan 2.*
+I led the deep-learning track: building the dual-quadrotor slung-beam benchmark in MuJoCo, collecting 359 DART demonstration episodes (51,000 frames) exported to LeRobot format, and fine-tuning **SmolVLA (450M)**. After observing systematic failures under heavier payloads, I integrated teammates' $\Phi_{\mathrm{coop}}$ cooperative flow-matching guidance hook into the inference loop and designed a paired statistical evaluation harness (940 rollouts).
+
+## Controlled Evidence
+
+- Across **940 paired rollouts**, adding the $\Phi_{\mathrm{coop}}$ cooperative guidance hook lifted task success from **31.7% to 95.0%** (McNemar $p < 0.001$).
+- Runtime inference overhead for the guidance hook stayed at **+5.24 ms** per step.
+
+## Honest Limit
+
+Fine-tuning alone looked deceptively brittle under distribution shift: **0.4–0.6 kg payload increases caused 0% policy collapse** due to inner-loop sag outside the demonstration manifold. Without an explicit structural coordination prior at inference time, scaling demonstration count alone would not reliably eliminate coupled-agent drift.
+
+## Next Question
+
+Can an online residual or latent dynamics estimate infer payload shifts directly from observed trajectory sag, allowing cooperative guidance weights to adapt automatically without hand-tuned priors?

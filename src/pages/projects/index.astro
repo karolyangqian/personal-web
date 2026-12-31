@@ -54,7 +54,18 @@ const entries = (await getCollection('projects')).sort(
       {profile.secondaryProjects.map((item) => (
         <div class="py-5 border-b border-hairline grid grid-cols-1 md:grid-cols-[14rem_minmax(0,1fr)] gap-2 md:gap-8 items-baseline">
           <div class="flex flex-col gap-0.5">
-            <span class="font-mono text-[0.8125rem] font-medium text-ink">{item.name}</span>
+            {item.url ? (
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-mono text-[0.8125rem] font-medium text-ink underline decoration-hairline underline-offset-[4px] hover:text-accent-text hover:decoration-accent transition-colors w-fit"
+              >
+                {item.name} ↗
+              </a>
+            ) : (
+              <span class="font-mono text-[0.8125rem] font-medium text-ink">{item.name}</span>
+            )}
             {item.period && <span class="meta-label">{item.period}</span>}
           </div>
           <div class="flex flex-col gap-1">

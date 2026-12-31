@@ -28,9 +28,10 @@
 1. **Edge Map-Free Visual Navigation with Hierarchical JEPA** *(B.Sc. Thesis · Featured #1)*
    - **Period:** Aug 2026 – Present · **Status:** Ongoing Thesis
    - **Advisors:** Ir. Robithoh Annur, Ph.D. & Dr. Anggera Bayuwindra
-   - **Repos (verify visibility):** `tugas_akhir`, `h_jepa`, `cv-assignment-hjepa`
-   - **Verified Highlights:** Gradient-based latent planning `1.0–6.3 s/replan` vs. forward-only MPPI `86–168 ms` (`37.4×` speedup, `24–35 MB INT8`, `0–20%` success in `50D–160D` spaces); Conv-VAE / GRU baseline `22.71 dB` PSNR, `97.2%` cosine similarity at `H = 5`; targeting `≤ 180 ms` replanning and `≤ 4.5 GB` RAM on JetAuto / Jetson Orin Nano 8GB.
-   - **Reference Paper:** Zhang, Terver, Rabbat, LeCun & Balestriero (`arXiv:2610.06805`, 2026) — cited as base work, not authored by Karol.
+   - **Public Repos (verified Dec 31, 2026):** `https://github.com/karolyangqian/h_jepa`, `https://github.com/karolyangqian/cv-assignment-hjepa`
+   - **Private / Unlisted Repos:** `tugas_akhir`
+   - **Verified Highlights:** See `docs/source-material/thesis-hjepa.md` (extracted from signed proposal PDF). Note: `24–35 MB INT8` was dropped because Table C.1 reports `335.0–487.4 MB` PyTorch VRAM with simulated INT8 noise wrapper.
+   - **Reference Papers:** Zhang, Terver, Rabbat, LeCun & Balestriero (`arXiv:2610.06805`, 2026) and Balestriero et al. (2026, CWM) — cited as base/inspiration work, not authored by Karol.
 
 2. **MIKASA-VLA — Cooperative Dual-Quadrotor Slung-Beam Manipulation**
    - **Period:** Aug 2026 – Dec 2026 · **Context:** `EL4033` Robotics · **Role:** Deep Learning Track Lead

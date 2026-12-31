@@ -11,12 +11,12 @@ headlineMetric: 98/98 UART Checks
 summary: Curriculum-learning DRL policy and Control Barrier Function QP safety filtering, integrated with the team's FPGA and 130 nm ASIC safety gate.
 tags:
   - Control Barrier Functions
-  - FPGA
-  - ASIC
-  - SG13G2 130nm
+  - Curriculum RL
   - Safety Verification
+  - Integration
 repos:
-  - igor_ws
+  - name: igor_ws
+    url: https://github.com/karolyangqian/igor_ws
 metrics:
   - label: Policy Size
     value: 18,051 params
@@ -29,11 +29,23 @@ metrics:
 featured: true
 ---
 
-Awarded **2nd Place IC Design (International Scope), PERURI Chip Hackathon 2026** as part of team `iSeeDesignITB`. My focus was the **curriculum-learning DRL policy** (`74`-input PPO, `18,051` parameters), **Control Barrier Function (CBF) QP** safety filtering, and system integration, paired with teammates' **DE10-Nano Cyclone V FPGA** and **IHP SG13G2 130 nm ASIC** RTL safety gate implementation.
+## Question
 
-## Key Verified Results
+Learned RL policies optimize reward well but offer no hard guarantee against unsafe actions. How do you enforce strict safety invariants around a compact neural controller while keeping latency safely inside a 20 ms control loop?
 
-- FPGA inference executed in `138.32 µs` at `50 MHz` (`>140×` faster than the `20 ms` control loop).
-- Physical RTL safety gate passed `98/98` UART checks at `921600` baud (`4.59 ms` mean round-trip).
+## Mechanism & Collaboration
 
-*Initial Plan 1 content seed sourced from `profile-brief.md`. Architecture diagram and bench imagery pending Plan 2.*
+Awarded **2nd Place IC Design (International Scope), PERURI Chip Hackathon 2026** as part of team iSeeDesignITB. My responsibility focused on the **learning, safety-control, and integration layers**: training a 74-input curriculum-learning **PPO** policy (18,051 parameters) and wrapping its actions with a **Control Barrier Function (CBF) QP** safety filter. Teammates implemented the **DE10-Nano Cyclone V FPGA** accelerator and **IHP SG13G2 130 nm ASIC** RTL safety gate that enforces commands in hardware.
+
+## Controlled Evidence
+
+- FPGA policy inference ran in **138.32 µs at 50 MHz** (more than **140× faster** than the 20 ms control period).
+- The physical RTL safety gate passed **98/98 UART verification checks** at 921600 baud with **4.59 ms mean round-trip latency**.
+
+## Honest Limit
+
+CBF safety guarantees depend directly on the fidelity of the dynamics model and accurate barrier design; overly conservative barrier constraints protect invariance at the cost of sluggish progress, and UART round-trip verification confirms digital interface correctness rather than full closed-loop physical stress testing.
+
+## Next Question
+
+Can learned latent dynamics tighten CBF safety margins dynamically so the filter stays conservative only when model uncertainty rises?
