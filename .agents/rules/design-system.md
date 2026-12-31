@@ -32,6 +32,11 @@ description: Strict visual design tokens, typography pairing, and hairline layou
   - No boxed cards, no rounded pill containers, no colored background bands.
   - Long-form project/paper write-ups use a comfortable reading measure (`60ch`–`68ch`).
 
+## Research & Project Write-Up Typography
+- **No bordered inline `<code>` pills in prose:** Never wrap acronyms (`SIGReg`, `IDM`, `ViT-Tiny/16`), physical units (`5 Hz`, `0.4 s`, `128×128`), metrics, or math expressions in bordered code boxes. Render acronyms and units in normal body sans-serif with `font-variant-numeric: tabular-nums`. Reserve subtle borderless monospace strictly for literal code identifiers, CLI commands, or repo paths.
+- **Real mathematical typesetting:** Render all inline variables and display equations via KaTeX (`remark-math` + `rehype-katex`, `$...$` / `$$...$$`, 0 KB client JS) or clean semantic HTML `<sub>`/`<sup>` with italic variables. Zero raw ASCII underscores (`z_{t-1}`, `F^(1)`) anywhere on a rendered page.
+- **Swiss 2-column mechanism breakdowns:** Replace dense `<ul>` bullet lists for technical mechanisms with a `28% / 72%` 2-column layout separated by `1px solid #E4E4DF` horizontal hairlines. Left column holds the monospace index (`01`, `02`, `03`) and mechanism title; right column holds uninterrupted prose, with equations lifted onto a dedicated quiet display-math line and dense hyperparameters placed in a compact, borderless `1px`-hairline key–value spec strip underneath.
+
 ## Hard Bans
 - **No brackets anywhere for styling:** Drop all `[...]` brackets on telemetry, section labels, metadata, and diagram annotations. Use plain uppercase monospace with letter-spacing (e.g., `RAW OBSERVATIONS`, `01` followed by whitespace and `CORE RESEARCH`, `2026`).
 - **No em dashes (`—`) or middots (`·`) as decorative separators:** Separate index numbers, navigation links, metadata tokens, and skill items purely with whitespace, column layout, or natural punctuation (commas, colons, periods). Keep en dashes (`–`) strictly for real numeric/date ranges (e.g., `2026–2027`, `86–168 ms`).

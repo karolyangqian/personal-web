@@ -32,16 +32,16 @@ featured: true
 
 ## Question
 
-Pure end-to-end RL flight policies often oscillate or fail under wind gusts and mass mismatch. Can a compact cascaded policy (`50 Hz` learned outer loop above a classical `500 Hz` rate PID) absorb real-world disturbances while staying small enough for deterministic fixed-point deployment?
+Pure end-to-end RL flight policies often oscillate or fail under wind gusts and mass mismatch. Can a compact cascaded policy (50 Hz learned outer loop above a classical 500 Hz rate PID) absorb real-world disturbances while staying small enough for deterministic fixed-point deployment?
 
 ## Mechanism & Approach
 
-I separated slow semantic stabilization from fast inner attitude damping: a **PPO** outer-loop policy outputs setpoints at `50 Hz` over a `500 Hz` rate PID in MuJoCo, trained with **domain randomization** over `2.5 N` wind disturbances and mass shifts. The resulting compact policy was quantized to `9.36 KB` ONNX and `Q8.8` fixed-point C for closed-loop hardware-in-the-loop (HIL) validation on an AMD Kria KR260 FPGA.
+I separated slow semantic stabilization from fast inner attitude damping: a **PPO** outer-loop policy outputs setpoints at 50 Hz over a 500 Hz rate PID in MuJoCo, trained with **domain randomization** over 2.5 N wind disturbances and mass shifts. The resulting compact policy was quantized to 9.36 KB ONNX and Q8.8 fixed-point C for closed-loop hardware-in-the-loop (HIL) validation on an AMD Kria KR260 FPGA.
 
 ## Controlled Evidence
 
-- Domain randomization cut hover error by **`62.2%`** (`35.6 cm` down to `13.5 cm`, **`85%` success rate**).
-- Fixed-point `Q8.8` inference achieved **`1.38 µs` latency**, **`0.122 ms` closed-loop HIL UDP round-trip time**, and **`99.77%` tracking accuracy** against full precision.
+- Domain randomization cut hover error by **62.2%** (35.6 cm down to 13.5 cm, **85% success rate**).
+- Fixed-point Q8.8 inference achieved **1.38 µs latency**, **0.122 ms closed-loop HIL UDP round-trip time**, and **99.77% tracking accuracy** against full precision.
 
 ## Honest Limit
 

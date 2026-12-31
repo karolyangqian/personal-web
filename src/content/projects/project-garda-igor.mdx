@@ -31,16 +31,16 @@ featured: true
 
 ## Question
 
-Learned RL policies optimize reward well but offer no hard guarantee against unsafe actions. How do you enforce strict safety invariants around a compact neural controller while keeping latency safely inside a `20 ms` control loop?
+Learned RL policies optimize reward well but offer no hard guarantee against unsafe actions. How do you enforce strict safety invariants around a compact neural controller while keeping latency safely inside a 20 ms control loop?
 
 ## Mechanism & Collaboration
 
-Awarded **2nd Place IC Design (International Scope), PERURI Chip Hackathon 2026** as part of team `iSeeDesignITB`. My responsibility focused on the **learning, safety-control, and integration layers**: training a `74`-input curriculum-learning **PPO** policy (`18,051` parameters) and wrapping its actions with a **Control Barrier Function (CBF) QP** safety filter. Teammates implemented the **DE10-Nano Cyclone V FPGA** accelerator and **IHP SG13G2 130 nm ASIC** RTL safety gate that enforces commands in hardware.
+Awarded **2nd Place IC Design (International Scope), PERURI Chip Hackathon 2026** as part of team iSeeDesignITB. My responsibility focused on the **learning, safety-control, and integration layers**: training a 74-input curriculum-learning **PPO** policy (18,051 parameters) and wrapping its actions with a **Control Barrier Function (CBF) QP** safety filter. Teammates implemented the **DE10-Nano Cyclone V FPGA** accelerator and **IHP SG13G2 130 nm ASIC** RTL safety gate that enforces commands in hardware.
 
 ## Controlled Evidence
 
-- FPGA policy inference ran in **`138.32 µs` at `50 MHz`** (more than **`140×` faster** than the `20 ms` control period).
-- The physical RTL safety gate passed **`98/98` UART verification checks** at `921600` baud with **`4.59 ms` mean round-trip latency**.
+- FPGA policy inference ran in **138.32 µs at 50 MHz** (more than **140× faster** than the 20 ms control period).
+- The physical RTL safety gate passed **98/98 UART verification checks** at 921600 baud with **4.59 ms mean round-trip latency**.
 
 ## Honest Limit
 

@@ -32,21 +32,21 @@ featured: true
 
 ## Question
 
-Surface text-overlap metrics often make small fine-tuned language models look dramatically better. When grounding responses in strict policy documents, does `QLoRA` fine-tuning improve actual factual grounding, or does it merely teach the model to sound right while dropping critical policy clauses?
+Surface text-overlap metrics often make small fine-tuned language models look dramatically better. When grounding responses in strict policy documents, does QLoRA fine-tuning improve actual factual grounding, or does it merely teach the model to sound right while dropping critical policy clauses?
 
 ## Mechanism & Pipeline
 
-I contributed to a three-stage dual-source retrieval-augmented generation pipeline combining **DeBERTa-v3-small**, dense **FAISS (`bge-small-en-v1.5`)**, lexical **BM25 RRF**, and a cross-encoder reranker feeding a quantized **Qwen2.5-3B QLoRA (`Q8_0 GGUF`)** generator. We ran a structured five-mode ablation separating retrieval recall from generation style.
+I contributed to a three-stage dual-source retrieval-augmented generation pipeline combining **DeBERTa-v3-small**, dense **FAISS (bge-small-en-v1.5)**, lexical **BM25 RRF**, and a cross-encoder reranker feeding a quantized **Qwen2.5-3B QLoRA (Q8_0 GGUF)** generator. We ran a structured five-mode ablation separating retrieval recall from generation style.
 
 ## Controlled Evidence
 
-- Retrieval achieved **`100%` policy Hit@1 (`12/12`)** on the policy benchmark.
-- Naive SFT boosted stylistic similarity substantially (**`ROUGE-L 0.21 → 0.61`**), yet simultaneously **degraded policy recall from `0.92` down to `0.69`** (collapsing further to **`0.24` with 2-shot prompting**).
+- Retrieval achieved **100% policy Hit@1 (12/12)** on the policy benchmark.
+- Naive SFT boosted stylistic similarity substantially (**ROUGE-L 0.21 → 0.61**), yet simultaneously **degraded policy recall from 0.92 down to 0.69** (collapsing further to **0.24 with 2-shot prompting**).
 
 ## Honest Limit
 
-The policy retrieval benchmark (`12` queries) is small and cannot measure rare multi-hop contradictions or long-context synthesis across conflicting policy versions. The ablation clearly flags a regression pattern, though broader query coverage is required before generalizing exact recall deltas.
+The policy retrieval benchmark (12 queries) is small and cannot measure rare multi-hop contradictions or long-context synthesis across conflicting policy versions. The ablation clearly flags a regression pattern, though broader query coverage is required before generalizing exact recall deltas.
 
 ## Next Question
 
-Can retrieval-grounded preference tuning or explicit citation-verification losses preserve `0.90+` clause recall without giving up concise phrasing?
+Can retrieval-grounded preference tuning or explicit citation-verification losses preserve 0.90+ clause recall without giving up concise phrasing?
