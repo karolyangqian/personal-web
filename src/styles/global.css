@@ -75,6 +75,12 @@
   p {
     text-wrap: pretty;
   }
+
+  sup,
+  sub {
+    font-size: 0.68em;
+    line-height: 0;
+  }
 }
 
 .font-editorial {
@@ -236,6 +242,18 @@
 .prose-editorial .katex {
   font-size: 1.03em;
   color: var(--color-ink);
+}
+
+/* More proportional superscripts & subscripts globally across KaTeX */
+.katex .msupsub .sizing.reset-size6.size3,
+.katex .msupsub .sizing.reset-size7.size3,
+.katex .msupsub .sizing.reset-size8.size3 {
+  font-size: 0.58em;
+}
+
+.katex .msupsub .sizing.reset-size6.size2,
+.katex .msupsub .sizing.reset-size7.size2 {
+  font-size: 0.48em;
 }
 
 .prose-editorial .katex-display {
