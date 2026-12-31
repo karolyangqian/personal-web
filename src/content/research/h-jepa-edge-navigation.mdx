@@ -1,0 +1,45 @@
+---
+title: Edge Map-Free Visual Navigation with Hierarchical JEPA
+shortTitle: H-JEPA Edge Navigation
+order: 1
+category: research
+status: Ongoing B.Sc. Thesis
+period: Aug 2026 – Present
+context: B.Sc. Thesis, STEI ITB
+role: Sole Undergraduate Researcher
+advisors:
+  - Ir. Robithoh Annur, Ph.D.
+  - Dr. Anggera Bayuwindra
+headlineMetric: 37.4× Speedup
+summary: Stress-testing hierarchical latent world models (H-JEPA) and sampling-based planning under tight compute budgets.
+tags:
+  - World Models
+  - H-JEPA
+  - Latent Planning
+  - MPPI
+  - Jetson Orin Nano
+repos:
+  - tugas_akhir
+  - h_jepa
+  - cv-assignment-hjepa
+metrics:
+  - label: MPPI Replan Time
+    value: 86–168 ms
+  - label: vs. Gradient Planning
+    value: 1.0–6.3 s
+  - label: INT8 Footprint
+    value: 24–35 MB
+  - label: Conv-VAE / GRU (H=5)
+    value: 22.71 dB PSNR
+featured: true
+---
+
+Reproducing and stress-testing **H-JEPA** (*Zhang, Terver, Rabbat, LeCun & Balestriero, arXiv:2610.06805, 2026*) alongside latent visual-dynamics baselines for real-time, map-free mobile robot navigation under tight edge compute budgets.
+
+## Initial Verified Findings
+
+- Profiled pretrained H-JEPA (`L = 1, 2, 3`) on **Visual AntMaze** and **OGBench Cube**: gradient-based latent planning requires `1.0–6.3 s/replan`, whereas forward-only **MPPI** runs in `86–168 ms` (`37.4×` speedup, `24–35 MB INT8`), but drops to `0–20%` success in high-dimensional `50D–160D` action spaces.
+- Built and evaluated a **Conv-VAE / GRU** visual-dynamics baseline reaching `22.71 dB` PSNR and `97.2%` cosine similarity at horizon `H = 5`.
+- Architecting a 2-level **ViT-Tiny H-JEPA planner** (`SIGReg` + inverse-dynamics regularization) on **JetAuto / Jetson Orin Nano 8GB**, layered above a `100 Hz` wheel PID and `20 Hz` LiDAR safety stop, targeting `≤ 180 ms` replanning and `≤ 4.5 GB` RAM.
+
+*Initial Plan 1 content seed sourced from `profile-brief.md`. Narrative depth and interactive visual encoding will be added in Plan 2.*

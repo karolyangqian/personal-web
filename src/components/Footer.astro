@@ -1,0 +1,31 @@
+---
+import { profile } from '@/data/profile';
+---
+
+<footer class="w-full border-t border-hairline bg-canvas">
+  <div class="w-full px-5 sm:px-8 lg:px-10 py-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+    <div class="flex flex-col gap-1.5">
+      <p class="font-editorial text-lg text-ink tracking-[-0.01em]">
+        {profile.fullName}
+      </p>
+      <div class="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+        <span class="meta-label">{profile.institution}</span>
+        <span class="meta-label">Updated {profile.updated}</span>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+      {profile.verifiedLinks.map((link) => (
+        <a
+          href={link.href}
+          target={link.external ? '_blank' : undefined}
+          rel={link.external ? 'noopener noreferrer' : undefined}
+          class="font-sans text-[0.75rem] font-medium tracking-[0.07em] uppercase text-muted hover:text-ink transition-colors"
+        >
+          {link.label}
+          {link.external ? ' ↗' : ''}
+        </a>
+      ))}
+    </div>
+  </div>
+</footer>

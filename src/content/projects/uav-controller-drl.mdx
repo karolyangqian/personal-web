@@ -1,0 +1,39 @@
+---
+title: "uav-controller-drl: 3D Quadrotor DRL with AMD Kria KR260 FPGA HIL"
+shortTitle: UAV DRL on FPGA
+order: 3
+category: project
+status: Active
+period: Oct 2026 – Dec 2026
+context: Deep RL & Flight Control
+role: Lead Developer
+headlineMetric: 62.2% Error Cut
+summary: Cascaded 50 Hz PPO policy and domain randomization for 3D quadrotor control, deployed via quantized FPGA hardware-in-the-loop inference.
+tags:
+  - Deep RL
+  - PPO
+  - FPGA
+  - AMD Kria KR260
+  - Fixed-Point C
+repos:
+  - uav-controller-drl
+metrics:
+  - label: Hover Error Cut
+    value: 62.2% (35.6 → 13.5 cm)
+  - label: Quantized Size
+    value: 9.36 KB ONNX
+  - label: Inference Latency
+    value: 1.38 µs
+  - label: Closed-Loop UDP RTT
+    value: 0.122 ms
+featured: true
+---
+
+Cascaded `50 Hz` PPO outer-loop and `500 Hz` rate PID controller trained in MuJoCo and deployed as quantized fixed-point hardware-in-the-loop inference on an **AMD Kria KR260 FPGA**.
+
+## Key Verified Results
+
+- Domain randomization (`2.5 N` wind disturbances, mass shifts) reduced hover error by `62.2%` (`35.6 cm → 13.5 cm`, `85%` success rate).
+- Quantized to `9.36 KB` ONNX / `Q8.8` fixed-point C: `1.38 µs` inference latency, `0.122 ms` closed-loop HIL UDP RTT, and `99.77%` tracking accuracy.
+
+*Initial Plan 1 content seed sourced from `profile-brief.md`. HIL block diagram and step-response plot pending Plan 2.*

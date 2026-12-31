@@ -1,0 +1,199 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DiagramSlot from '@/components/DiagramSlot.astro';
+import WorkRow from '@/components/WorkRow.astro';
+import { profile } from '@/data/profile';
+
+const researchEntries = await getCollection('research');
+const projectEntries = await getCollection('projects');
+
+const featuredWorks = [
+  ...researchEntries.map((entry) => ({
+    ...entry.data,
+    href: `/research/${entry.id}`,
+  })),
+  ...projectEntries.map((entry) => ({
+    ...entry.data,
+    href: `/projects/${entry.id}`,
+  })),
+]
+  .filter((w) => w.featured)
+  .sort((a, b) => a.order - b.order);
+---
+
+<BaseLayout>
+  <!-- Hero Section: Asymmetric ~40/60 Split matching reference layout -->
+  <section class="w-full border-b border-hairline">
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:min-h-[calc(100svh-3.5rem)]">
+      <!-- Left Copy Column -->
+      <div class="px-5 sm:px-8 lg:px-10 py-10 sm:py-12 lg:py-10 flex flex-col justify-between gap-12 lg:border-r border-b lg:border-b-0 border-hairline">
+        <!-- Top Index -->
+        <div class="flex flex-col gap-0.5">
+          {profile.heroEyebrowLines.map((line) =>
+            line.index ? (
+              <span class="section-eyebrow">
+                <span class="section-eyebrow-index">{line.index}</span>
+                <span>{line.label}</span>
+              </span>
+            ) : (
+              <span class="meta-label">{line.label}</span>
+            )
+          )}
+        </div>
+
+        <!-- Center Editorial Headline & Intro -->
+        <div class="flex flex-col gap-6 max-w-[44ch]">
+          <h1 class="font-editorial text-[clamp(2.45rem,4.3vw,3.85rem)] font-medium leading-[1.06] tracking-[-0.025em] text-ink">
+            World models and <em class="italic font-normal">learning architectures</em> for <span class="whitespace-nowrap">real-world</span> action.
+          </h1>
+          <p class="font-sans text-[1rem] sm:text-[1.03125rem] leading-[1.64] text-ink/90">
+            {profile.heroBio}
+          </p>
+          <div class="pt-1 flex flex-col items-start gap-3">
+            <a href="/research" class="arrow-link">
+              <span class="arrow-glyph" aria-hidden="true">→</span>
+              <span>Read research</span>
+            </a>
+            <a href="/projects" class="arrow-link">
+              <span class="arrow-glyph" aria-hidden="true">→</span>
+              <span>Explore projects</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Bottom Verified Metadata Strip (no brackets) -->
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1.5 pt-2">
+          <div class="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+            {profile.heroFooterLeft.map((item) => (
+              <span class="meta-label">{item}</span>
+            ))}
+          </div>
+          <span class="meta-label">{profile.heroFooterRight}</span>
+        </div>
+      </div>
+
+      <!-- Right Diagram Canvas Column -->
+      <div class="px-5 sm:px-8 lg:px-14 py-12 lg:py-16 flex items-center justify-center bg-canvas">
+        <div class="w-full max-w-[680px]">
+          <DiagramSlot
+            id="hero-hjepa"
+            figureIndex="Fig. 01"
+            label="H-JEPA Latent Planning"
+            note="Hero visual placeholder. Conceptual options to be proposed via paper-to-diagram in Plan 2."
+            caption="Reserved hero diagram canvas (isometric / orthographic, International Orange single semantic target)."
+            aspect="aspect-[16/10]"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 02: Featured Research & Systems (Hairline Rows) -->
+  <section class="w-full px-5 sm:px-8 lg:px-10 py-16 sm:py-20 border-b border-hairline">
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <div class="flex flex-col gap-2">
+        <span class="section-eyebrow">
+          <span class="section-eyebrow-index">02</span>
+          <span>Selected Research & Systems</span>
+        </span>
+        <h2 class="font-editorial text-[clamp(1.75rem,2.8vw,2.35rem)] leading-[1.15] tracking-[-0.02em]">
+          Flagship work
+        </h2>
+      </div>
+      <a href="/projects" class="arrow-link">
+        <span>All projects</span>
+        <span class="arrow-glyph" aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="border-t border-hairline">
+      {featuredWorks.map((work, idx) => (
+        <WorkRow
+          index={String(idx + 1).padStart(2, '0')}
+          title={work.title}
+          summary={work.summary}
+          href={work.href}
+          period={work.period}
+          metric={work.headlineMetric}
+          context={work.context}
+        />
+      ))}
+    </div>
+  </section>
+
+  <!-- Section 03: Research Focus Pillars (Hairline Strip, No Card Boxes) -->
+  <section class="w-full border-b border-hairline">
+    <div class="px-5 sm:px-8 lg:px-10 py-12 sm:py-14 border-b border-hairline">
+      <span class="section-eyebrow">
+        <span class="section-eyebrow-index">03</span>
+        <span>Research Focus</span>
+      </span>
+      <h2 class="mt-2 font-editorial text-[clamp(1.75rem,2.8vw,2.35rem)] leading-[1.15] tracking-[-0.02em]">
+        Four connected threads
+      </h2>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+      {profile.pillars.map((pillar, idx) => (
+        <div
+          class:list={[
+            'px-5 sm:px-8 lg:px-9 py-8 sm:py-10 flex flex-col gap-3 border-b lg:border-b-0 border-hairline',
+            idx % 2 === 0 && 'sm:border-r',
+            idx < 3 && 'lg:border-r',
+          ]}
+        >
+          <span class="meta-label text-accent-text">{pillar.index}</span>
+          <h3 class="font-editorial text-[1.25rem] leading-[1.25] tracking-[-0.015em] text-ink">
+            {pillar.title}
+          </h3>
+          <p class="font-sans text-[0.9rem] leading-[1.6] text-muted">
+            {pillar.summary}
+          </p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Section 04: Honors & Leadership Ledger -->
+  <section class="w-full px-5 sm:px-8 lg:px-10 py-16 sm:py-20">
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-10 lg:gap-16 items-start">
+      <div class="flex flex-col gap-3">
+        <span class="section-eyebrow">
+          <span class="section-eyebrow-index">04</span>
+          <span>Recognition & Leadership</span>
+        </span>
+        <h2 class="font-editorial text-[clamp(1.75rem,2.8vw,2.35rem)] leading-[1.15] tracking-[-0.02em]">
+          Selected honors
+        </h2>
+        <p class="font-sans text-[0.9375rem] leading-[1.62] text-muted max-w-[38ch]">
+          Competition outcomes, hardware hackathons, and student robotics leadership at Institut Teknologi Bandung.
+        </p>
+        <div class="pt-2">
+          <a href="/about" class="arrow-link">
+            <span>Full profile & skills</span>
+            <span class="arrow-glyph" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="border-t border-hairline">
+        {profile.honors.map((honor) => (
+          <div class="py-4 sm:py-5 border-b border-hairline grid grid-cols-[4rem_minmax(0,1fr)] gap-4 items-baseline">
+            <span class="meta-label">{honor.year}</span>
+            <div class="flex flex-col gap-1">
+              <p class="font-sans text-[0.95rem] font-medium text-ink">
+                {honor.title}
+              </p>
+              <p class="meta-label">{honor.context}</p>
+              {honor.detail && (
+                <p class="font-sans text-[0.875rem] text-muted leading-relaxed pt-0.5">
+                  {honor.detail}
+                </p>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

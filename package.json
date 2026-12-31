@@ -1,0 +1,44 @@
+{
+  "name": "personal-web",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karolyangqian/personal-web.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/karolyangqian/personal-web/issues"
+  },
+  "homepage": "https://github.com/karolyangqian/personal-web#readme",
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/react": "^7.1.11",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "@fontsource/instrument-sans": "^6.0.1",
+    "@fontsource/newsreader": "^6.0.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2"
+  }
+}

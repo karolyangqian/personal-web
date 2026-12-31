@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import WorkRow from '@/components/WorkRow.astro';
+import { profile } from '@/data/profile';
+
+const entries = (await getCollection('research')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<BaseLayout
+  title={`Research | ${profile.fullName}`}
+  description="Thesis work, world models, and upcoming research notes."
+>
+  <section class="w-full px-5 sm:px-8 lg:px-10 py-14 sm:py-20 border-b border-hairline">
+    <div class="max-w-[60ch] flex flex-col gap-4">
+      <span class="meta-label">Research</span>
+      <h1 class="font-editorial text-[clamp(2.2rem,3.6vw,3.1rem)] leading-[1.08] tracking-[-0.025em]">
+        World models, planning, and grounded <em class="italic font-normal">embodied</em> control.
+      </h1>
+      <p class="font-sans text-[1rem] leading-[1.65] text-muted">
+        Ongoing thesis investigation and research directions. No fabricated publications or preprint counts. Notes and papers will appear here as they are completed.
+      </p>
+    </div>
+  </section>
+
+  <section class="w-full px-5 sm:px-8 lg:px-10 py-10 sm:py-14 border-b border-hairline">
+    <span class="meta-label block mb-4">Active Thesis & Studies</span>
+    <div class="border-t border-hairline">
+      {entries.map((entry, idx) => (
+        <WorkRow
+          index={String(idx + 1).padStart(2, '0')}
+          title={entry.data.title}
+          summary={entry.data.summary}
+          href={`/research/${entry.id}`}
+          period={entry.data.period}
+          metric={entry.data.headlineMetric}
+          context={entry.data.context}
+        />
+      ))}
+    </div>
+  </section>
+
+  <section class="w-full px-5 sm:px-8 lg:px-10 py-14 sm:py-16">
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-8 lg:gap-16 items-baseline">
+      <span class="meta-label">Lab Notes & Preprints</span>
+      <div class="border-t border-hairline pt-6 flex flex-col gap-2 max-w-[56ch]">
+        <p class="font-editorial text-xl text-ink">
+          Forthcoming write-ups
+        </p>
+        <p class="font-sans text-[0.9375rem] leading-[1.62] text-muted">
+          This shelf is reserved for technical notes on H-JEPA edge planning benchmarks and future preprints (populated in Plan 2).
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

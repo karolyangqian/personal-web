@@ -1,0 +1,133 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { profile } from '@/data/profile';
+---
+
+<BaseLayout
+  title={`About | ${profile.fullName}`}
+  description={profile.extendedBio[0]}
+>
+  <section class="w-full px-5 sm:px-8 lg:px-10 py-14 sm:py-20 border-b border-hairline">
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-10 lg:gap-16 items-start">
+      <div class="flex flex-col gap-3">
+        <span class="meta-label">Profile</span>
+        <h1 class="font-editorial text-[clamp(2.2rem,3.6vw,3.1rem)] leading-[1.08] tracking-[-0.025em] text-ink">
+          {profile.fullName}
+        </h1>
+        <p class="meta-label pt-1">{profile.institution}</p>
+        <p class="meta-label">{profile.location}</p>
+      </div>
+
+      <div class="flex flex-col gap-5 max-w-[62ch]">
+        {profile.extendedBio.map((paragraph) => (
+          <p class="font-sans text-[1.03rem] leading-[1.68] text-ink">
+            {paragraph}
+          </p>
+        ))}
+
+        <div class="pt-4 border-t border-hairline grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div class="flex flex-col gap-1">
+            <span class="meta-label">Education</span>
+            <p class="font-sans text-[0.9375rem] font-medium text-ink">{profile.degree}</p>
+            <p class="font-sans text-[0.875rem] text-muted">{profile.degreePeriod}</p>
+            <p class="meta-metric pt-1">GPA {profile.gpa}</p>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="meta-label">B.Sc. Thesis</span>
+            <p class="font-sans text-[0.9375rem] font-medium text-ink">{profile.thesis.title}</p>
+            <p class="font-sans text-[0.875rem] text-muted">
+              Advised by {profile.thesis.advisors.join(' & ')}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Verified Contact & Links -->
+  <section id="contact" class="w-full px-5 sm:px-8 lg:px-10 py-14 sm:py-16 border-b border-hairline">
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-8 lg:gap-16">
+      <div>
+        <span class="section-eyebrow">
+          <span class="section-eyebrow-index">01</span>
+          <span>Contact & Links</span>
+        </span>
+        <h2 class="mt-2 font-editorial text-[clamp(1.6rem,2.4vw,2rem)] leading-[1.15] tracking-[-0.02em]">
+          Reach out
+        </h2>
+        <p class="mt-2 font-sans text-[0.9375rem] text-muted max-w-[38ch] leading-relaxed">
+          Open to AI research collaborations, graduate lab conversations, and embodied AI / machine learning roles globally.
+        </p>
+      </div>
+
+      <div class="border-t border-hairline">
+        {profile.verifiedLinks.map((link) => (
+          <a
+            href={link.href}
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener noreferrer' : undefined}
+            class="group py-4 border-b border-hairline flex items-baseline justify-between gap-4 hover:text-accent-text transition-colors"
+          >
+            <span class="font-sans text-[0.9375rem] font-medium text-ink group-hover:text-accent-text">
+              {link.label}
+            </span>
+            <span class="meta-label group-hover:text-ink transition-colors">
+              {link.handle} {link.external ? '↗' : '→'}
+            </span>
+          </a>
+        ))}
+        <div class="py-4 border-b border-hairline flex items-baseline justify-between gap-4">
+          <span class="font-sans text-[0.9375rem] text-muted">CV PDFs</span>
+          <span class="meta-label">Pending sanitized upload (Plan 2)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Technical Skills -->
+  <section class="w-full px-5 sm:px-8 lg:px-10 py-14 sm:py-16 border-b border-hairline">
+    <div class="mb-8 flex flex-col gap-2">
+      <span class="section-eyebrow">
+        <span class="section-eyebrow-index">02</span>
+        <span>Technical Scope</span>
+      </span>
+      <h2 class="font-editorial text-[clamp(1.6rem,2.4vw,2rem)] leading-[1.15] tracking-[-0.02em]">
+        Methods & Systems
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 border-t border-hairline">
+      {profile.skillGroups.map((group, idx) => (
+        <div
+          class:list={[
+            'py-7 border-b border-hairline flex flex-col gap-3',
+            idx % 2 === 0 ? 'md:pr-10 md:border-r' : 'md:pl-10',
+          ]}
+        >
+          <span class="meta-label text-ink">{group.category}</span>
+          <p class="font-sans text-[0.9375rem] leading-[1.72] text-muted">
+            {group.items.join(', ')}
+          </p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Languages -->
+  <section class="w-full px-5 sm:px-8 lg:px-10 py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-6 lg:gap-16 items-baseline">
+      <span class="section-eyebrow">
+        <span class="section-eyebrow-index">03</span>
+        <span>Languages</span>
+      </span>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-6">
+        {profile.languages.map((lang) => (
+          <div class="flex flex-col gap-1">
+            <span class="font-sans text-[0.9375rem] font-medium text-ink">{lang.name}</span>
+            <span class="meta-label">{lang.level}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

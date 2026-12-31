@@ -1,0 +1,39 @@
+---
+title: "Project GARDA & IGOR: Safety-Critical RL on FPGA & 130 nm ASIC"
+shortTitle: Project GARDA & IGOR
+order: 4
+category: project
+status: 2nd Place IC Design (International Scope)
+period: Sep 2026 – Nov 2026
+context: PERURI Chip Hackathon 2026, Team iSeeDesignITB
+role: RL, Safety Control & Integration
+headlineMetric: 98/98 UART Checks
+summary: Curriculum-learning DRL policy and Control Barrier Function QP safety filtering, integrated with the team's FPGA and 130 nm ASIC safety gate.
+tags:
+  - Control Barrier Functions
+  - FPGA
+  - ASIC
+  - SG13G2 130nm
+  - Safety Verification
+repos:
+  - igor_ws
+metrics:
+  - label: Policy Size
+    value: 18,051 params
+  - label: FPGA Inference (50 MHz)
+    value: 138.32 µs
+  - label: UART Gate Checks
+    value: 98/98 passed
+  - label: Mean Round-Trip
+    value: 4.59 ms
+featured: true
+---
+
+Awarded **2nd Place IC Design (International Scope), PERURI Chip Hackathon 2026** as part of team `iSeeDesignITB`. My focus was the **curriculum-learning DRL policy** (`74`-input PPO, `18,051` parameters), **Control Barrier Function (CBF) QP** safety filtering, and system integration, paired with teammates' **DE10-Nano Cyclone V FPGA** and **IHP SG13G2 130 nm ASIC** RTL safety gate implementation.
+
+## Key Verified Results
+
+- FPGA inference executed in `138.32 µs` at `50 MHz` (`>140×` faster than the `20 ms` control loop).
+- Physical RTL safety gate passed `98/98` UART checks at `921600` baud (`4.59 ms` mean round-trip).
+
+*Initial Plan 1 content seed sourced from `profile-brief.md`. Architecture diagram and bench imagery pending Plan 2.*

@@ -1,0 +1,39 @@
+---
+title: "MIKASA-VLA: Cooperative Dual-Quadrotor Slung-Beam Manipulation"
+shortTitle: MIKASA-VLA
+order: 2
+category: project
+status: Completed
+period: Aug 2026 – Dec 2026
+context: EL4033 Robotics, ITB
+role: Deep Learning Track Lead
+headlineMetric: 31.7% → 95.0%
+summary: Fine-tuned SmolVLA on 359 dual-UAV MuJoCo episodes and integrated cooperative flow-matching guidance across 940 paired rollouts.
+tags:
+  - VLA
+  - SmolVLA
+  - MuJoCo
+  - Multi-Agent Robotics
+  - Flow Matching
+repos:
+  - mikasa-vla
+metrics:
+  - label: Demo Episodes
+    value: 359 (51k frames)
+  - label: Paired Rollouts
+    value: '940'
+  - label: Success Lift
+    value: 31.7% → 95.0%
+  - label: Hook Overhead
+    value: +5.24 ms
+featured: true
+---
+
+Built a dual-quadrotor slung-beam manipulation benchmark in MuJoCo, collected `359` DART demonstration episodes (`51,000` frames) exported to LeRobot format, and fine-tuned **SmolVLA (`450M`)**.
+
+## Key Verified Results
+
+- Diagnosed `0%` policy collapse under `0.4–0.6 kg` payload shifts caused by inner-loop sag.
+- Integrated teammates' `Φ_coop` cooperative flow-matching guidance hook and evaluated `940` paired rollouts: task success rose from `31.7%` to `95.0%` (McNemar `p < 0.001`) with only `+5.24 ms` hook overhead.
+
+*Initial Plan 1 content seed sourced from `profile-brief.md`. Demo video and custom visual diagram pending Plan 2.*
