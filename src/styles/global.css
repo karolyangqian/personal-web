@@ -14,6 +14,11 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+:root {
+  --accent: var(--color-accent);
+  --accent-text: var(--color-accent-text);
+}
+
 @layer base {
   html {
     background-color: var(--color-canvas);
@@ -292,6 +297,7 @@
 .editorial-table th:first-child,
 .editorial-table td:first-child {
   padding-left: 0;
+  white-space: nowrap;
 }
 
 .editorial-table th:last-child,
