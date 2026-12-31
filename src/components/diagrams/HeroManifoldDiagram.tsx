@@ -193,13 +193,15 @@ export default function HeroManifoldDiagram() {
       const activeYEnd = branch.yEnd + ptr.currentYOffset;
       const activeYBend = branch.yBend + ptr.currentYOffset * 0.55;
 
-      // Choreography envelopes
+      // Choreography envelopes (keep orange rollout gently visible throughout so it never stalls blank)
       const scanPulse = reduceMotion
         ? 0.55
-        : smoothstep(0.02, 0.28, phase) * (1 - smoothstep(0.88, 1.0, phase));
-      const traceProgress = reduceMotion ? 1.0 : easeInOutCubic(smoothstep(0.18, 0.66, phase));
-      const fadeOut = reduceMotion ? 1.0 : 1 - smoothstep(0.90, 1.0, phase);
-      const lockPresence = reduceMotion ? 1.0 : smoothstep(0.58, 0.74, phase) * fadeOut;
+        : smoothstep(0.0, 0.24, phase) * (1 - smoothstep(0.88, 1.0, phase));
+      const traceProgress = reduceMotion
+        ? 1.0
+        : Math.max(0.26, easeInOutCubic(smoothstep(0.04, 0.62, phase)));
+      const fadeOut = reduceMotion ? 1.0 : 0.42 + 0.58 * (1 - smoothstep(0.90, 1.0, phase));
+      const lockPresence = reduceMotion ? 1.0 : smoothstep(0.54, 0.72, phase) * fadeOut;
 
       // Orthographic camera framing all 3 distinct horizontal stages cleanly
       const yaw = 0.56 + Math.sin(elapsed * 0.00024) * 0.018 + ptr.currentYaw;
@@ -209,8 +211,9 @@ export default function HeroManifoldDiagram() {
       const cosP = Math.cos(pitch);
       const sinP = Math.sin(pitch);
 
-      const scale = Math.min(width * 0.285, height * 0.57);
-      const cx = width * 0.52;
+      const isNarrow = width < 480;
+      const scale = Math.min(width * (isNarrow ? 0.275 : 0.285), height * 0.57);
+      const cx = width * (isNarrow ? 0.51 : 0.52);
       const cy = height * 0.58;
 
       const project = (pt: Vec3): [number, number, number] => {
@@ -222,11 +225,11 @@ export default function HeroManifoldDiagram() {
         return [sx, sy, depth];
       };
 
-      // Keep the 3 bottom captions aligned 1-to-1 with their projected 3D stage centers
+      // Keep the 3 bottom captions widened slightly and locked directly beneath their visual centers
       if (obsLabelRef.current && latLabelRef.current && predLabelRef.current) {
-        const [ox] = project({ x: CLOUD_CENTER_X, y: 0, z: -0.1 });
-        const [lx] = project({ x: LATENT_POS.x, y: 0, z: -0.1 });
-        const [px] = project({ x: PRED_X, y: 0, z: -0.1 });
+        const [ox] = project({ x: CLOUD_CENTER_X - 0.16, y: 0, z: 0.25 });
+        const [lx] = project({ x: LATENT_POS.x, y: 0, z: 0.25 });
+        const [px] = project({ x: PRED_X + 0.14, y: 0, z: 0.25 });
         obsLabelRef.current.style.left = `${(ox / width) * 100}%`;
         latLabelRef.current.style.left = `${(lx / width) * 100}%`;
         predLabelRef.current.style.left = `${(px / width) * 100}%`;
@@ -303,11 +306,14 @@ export default function HeroManifoldDiagram() {
       });
       projectedCloud.sort((a, b) => a.depth - b.depth);
 
+      // Reduce particle radius ~20% on mobile viewports so the cloud stays light and airy
+      const particleScale = isNarrow ? 0.78 : 1.0;
+      const particleAlphaScale = isNarrow ? 0.88 : 1.0;
       for (let i = 0; i < projectedCloud.length; i++) {
         const pnt = projectedCloud[i];
         ctx.beginPath();
-        ctx.arc(pnt.sx, pnt.sy, pnt.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(20, 20, 19, ${pnt.alpha.toFixed(3)})`;
+        ctx.arc(pnt.sx, pnt.sy, pnt.r * particleScale, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(20, 20, 19, ${(pnt.alpha * particleAlphaScale).toFixed(3)})`;
         ctx.fill();
       }
 
