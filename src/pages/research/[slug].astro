@@ -113,7 +113,7 @@ const { data } = entry;
             figureIndex="Fig. 01"
             label="Cost-Geometry Monotonicity Across Hierarchy"
             showFrame={false}
-            caption="Replication on NVIDIA L4 (seed 42). Temporal cost monotonicity (−ρₛ ± SE) and OGBench Cube SR use N = 50 held-out episodes; Visual AntMaze SR uses N = 10 episodes. Flat projected AntMaze SR progresses 30.0% → 40.0% → 60.0% across L1–L3; Table B reports the full hierarchical L3 planner (70.0%)."
+            caption="Replication on NVIDIA L4 (seed 42). Temporal cost monotonicity (−ρₛ ± SE) and OGBench Cube SR use N = 50 held-out episodes; Visual AntMaze SR uses N = 10 episodes. Flat projected AntMaze SR progresses 30.0% → 40.0% → 60.0% across L1–L3; Table B reports full hierarchical L3 (70.0%). *The official OGBench Cube L3 config sets level3.horizon = 1, executing two active planning levels (56.0% SR)."
           >
             <CostGeometryPlot client:visible />
           </DiagramSlot>

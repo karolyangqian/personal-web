@@ -46,7 +46,7 @@ const DATA: LevelDatum[] = [
     cubeRho: 0.346,
     cubeSe: 0.016,
     cubeFlatSr: '10.0%',
-    cubeNote: 'Full hierarchical 56.0%',
+    cubeNote: 'Full hierarchical 56.0%* (2 active levels)',
   },
 ];
 
@@ -298,7 +298,7 @@ export default function CostGeometryPlot() {
             fontSize="12"
             fill="var(--color-muted)"
           >
-            Navigation (0.812 at L3)
+            Navigation · 0.812
           </text>
 
           <text
@@ -319,7 +319,7 @@ export default function CostGeometryPlot() {
             fontSize="12"
             fill="var(--color-muted)"
           >
-            Control, manipulation (0.346)
+            Manipulation (control) · 0.346
           </text>
         </g>
 
@@ -364,8 +364,8 @@ export default function CostGeometryPlot() {
         })}
       </svg>
 
-      {/* Quiet hairline readout row (defaults to L3 at rest for mobile & non-hovering readers) */}
-      <div className="pt-4 border-t border-hairline flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
+      {/* Quiet hairline readout row (fixed min-height prevents layout shift between L1/L2/L3) */}
+      <div className="pt-4 border-t border-hairline flex flex-col sm:flex-row sm:items-start justify-between gap-4 min-h-[9.25rem] sm:min-h-[5.1rem]">
         <div className="flex items-center gap-5" role="group" aria-label="Select hierarchy level">
           <span className="meta-label">Level</span>
           <div className="flex items-center gap-4">
