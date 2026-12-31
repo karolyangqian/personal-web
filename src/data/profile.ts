@@ -32,7 +32,7 @@ export interface SkillGroup {
 
 export const profile = {
   fullName: 'Karol Yangqian Poetracahya',
-  shortName: 'Karol Poetracahya',
+  shortName: 'Karol Y Poetracahya',
   discipline: 'Embodied AI',
   role: 'Final-Year Computer Science Student',
   institution: 'STEI, Institut Teknologi Bandung',
