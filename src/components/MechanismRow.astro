@@ -5,7 +5,7 @@ interface SpecItem {
 }
 
 interface Props {
-  index: string;
+  index?: string;
   title: string;
   specs?: SpecItem[];
   isLast?: boolean;
@@ -20,9 +20,9 @@ const { index, title, specs = [], isLast = false } = Astro.props;
     isLast && 'border-b',
   ]}
 >
-  <!-- Left column (28%): monospace index + mechanism title -->
+  <!-- Left column (28%): optional monospace index + title -->
   <div class="flex flex-col gap-1.5 md:pr-2">
-    <span class="meta-label text-ink">{index}</span>
+    {index && <span class="meta-label text-ink">{index}</span>}
     <h3 class="!mt-0 !pt-0 !border-0 font-editorial text-[1.28rem] sm:text-[1.35rem] leading-[1.22] tracking-[-0.015em] text-ink">
       {title}
     </h3>

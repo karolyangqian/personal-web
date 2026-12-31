@@ -118,18 +118,127 @@ In our capstone split, my scope covers the algorithmic, training, and closed-loo
 
 ## Controlled Preliminary Evidence
 
-All results below are measured preliminary benchmarks prior to full physical corridor trials (E1–E6):
+All results below are measured preliminary benchmarks prior to full physical corridor trials (E1–E6).
 
-- **Why leave pixel reconstruction:** An early Conv-VAE + GRU baseline (`world_models`, 15,000 transitions at 10 Hz) hit 22.71 dB PSNR and 97.2% cosine similarity at $H = 5$, but MSE reconstruction blurred obstacle edges (over-smoothing) and open-loop drift grew sharply beyond $H > 5$.
-- **Solver speed vs. accuracy ($L = 3$, $N = 5$, seed 42):** On **Visual AntMaze (160-D)**, `gd_cold_90` (A100, FP32) required 6,272.5 ms per replan (60.0% SR), `gd_warm_20` (L4, FP16) kept 60.0% SR in 2,763.1 ms (2.27× speedup, 383.7 MB VRAM), while forward-only `mppi_fwd` cut latency to 167.8 ms (37.38×, 333.7 MB VRAM) and 85.6 ms on **OGBench Cube (50-D)**.
-- **Independent depth & cost-geometry replication (NVIDIA L4):** On Visual AntMaze ($N = 10$), SR climbed monotonically with depth from 20.0% ($L=1$) to 40.0% ($L=2$) to 70.0% ($L=3$). Across $N = 50$ held-out episodes, temporal cost monotonicity ($-\rho_S \pm \mathrm{SE}$) rose sharply with abstraction on navigation (L1: $0.599 \pm 0.037$, L2: $0.776 \pm 0.028$, L3: $0.812 \pm 0.029$).
-- **Training feasibility probe:** Full paper-scale from-scratch training (8.5M clips) projects 107.91 h on one NVIDIA L4 (12.37 GB VRAM at batch 64), motivating a curated 50k–200k transition procedural corpus across 20 randomized layouts.
+<div class="editorial-callout">
+  <p>
+    <strong>Why leave pixel reconstruction:</strong> An early Conv-VAE + GRU baseline (15,000 transitions at 10 Hz) reached 22.71 dB PSNR and 97.2% cosine similarity at $H = 5$, but MSE reconstruction blurred obstacle edges and open-loop drift grew sharply beyond $H > 5$.
+  </p>
+</div>
+
+<div class="editorial-table-wrap">
+  <span class="editorial-table-caption">Table A: Solver Latency vs. Success Rate (L = 3, N = 5, Seed 42)</span>
+  <table class="editorial-table">
+    <thead>
+      <tr>
+        <th>Method</th>
+        <th>Hardware / Precision</th>
+        <th class="num">Latency</th>
+        <th class="num">VRAM</th>
+        <th class="num">AntMaze SR</th>
+        <th class="num">Cube Latency</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Cold-start GD (90 iters)</td>
+        <td>A100, FP32</td>
+        <td class="num">6,272.5 ms</td>
+        <td class="num">872.1 MB</td>
+        <td class="num">60.0%</td>
+        <td class="num">2,347.5 ms</td>
+      </tr>
+      <tr>
+        <td>Warm-start GD (20 iters)</td>
+        <td>L4, FP16</td>
+        <td class="num">2,763.1 ms</td>
+        <td class="num">383.7 MB</td>
+        <td class="num">60.0%</td>
+        <td class="num">1,008.8 ms</td>
+      </tr>
+      <tr>
+        <td>Forward CEM</td>
+        <td>L4, FP16</td>
+        <td class="num">365.3 ms</td>
+        <td class="num">446.2 MB</td>
+        <td class="num">20.0%</td>
+        <td class="num">151.8 ms</td>
+      </tr>
+      <tr>
+        <td>Forward MPPI</td>
+        <td>L4, FP16</td>
+        <td class="num">167.8 ms</td>
+        <td class="num">333.7 MB</td>
+        <td class="num">0.0%</td>
+        <td class="num">85.6 ms</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="meta-label block mt-2">
+    Latency, VRAM, and AntMaze SR measured on Visual AntMaze (160-D); Cube Latency on OGBench Cube (50-D).
+  </span>
+</div>
+
+<div class="editorial-table-wrap">
+  <span class="editorial-table-caption">Table B: Hierarchy Depth &amp; Cost Monotonicity (Visual AntMaze, NVIDIA L4)</span>
+  <table class="editorial-table">
+    <thead>
+      <tr>
+        <th>Level</th>
+        <th class="num">Success Rate (N = 10)</th>
+        <th class="num">Temporal Cost Monotonicity (−ρ<sub>S</sub> ± SE)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>L1</td>
+        <td class="num">20.0%</td>
+        <td class="num">0.599 ± 0.037</td>
+      </tr>
+      <tr>
+        <td>L2</td>
+        <td class="num">40.0%</td>
+        <td class="num">0.776 ± 0.028</td>
+      </tr>
+      <tr>
+        <td>L3</td>
+        <td class="num">70.0%</td>
+        <td class="num">0.812 ± 0.029</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="meta-label block mt-2">
+    Success rates from depth replication (N = 10); −ρ<sub>S</sub> averaged over N = 50 held-out episodes.
+  </span>
+</div>
+
+<div class="editorial-callout">
+  <p>
+    <strong>Training feasibility probe:</strong> Full paper-scale from-scratch training (8.5M clips) projects ~108 h on one NVIDIA L4 (~12.4 GB VRAM at batch 64), motivating a curated 50k–200k transition procedural corpus across 20 randomized layouts.
+  </p>
+</div>
 
 ## Honest Limits & Failure Modes
 
-- **Sampling solvers collapse in high dimensions:** `mppi_fwd` hit 0.0% SR on 160-D AntMaze and 20.0% on 50-D Cube (`cem_fwd`: 20.0% and 0.0%). Real-time sampling viability depends on shrinking the Level-1 search space to 4-D (2-DOF × $H_1 = 2$).
-- **Abstraction is not a free lunch:** On **OGBench Cube** (used as a negative control for manipulation), $-\rho_S$ **decreased** with depth ($0.537 \to 0.405 \to 0.346$), pulling flat projected SR down (30.0% → 16.0% → 10.0%). Higher latent levels only help when the task structure supports smooth geometric cost-to-go.
-- **Residual-reuse gating & ≤ 180 ms closed-loop target:** Both are active thesis hypotheses scheduled for evaluation on a held-out P-shaped corridor (50 MuJoCo episodes and 10–15 physical JetAuto runs), not yet claimed results.
+<div class="mechanism-stack">
+  <MechanismRow title="High-dimensional sampling collapse">
+    <p>
+      Forward MPPI dropped to 0.0% SR on 160-D AntMaze and 20.0% on 50-D Cube, while Forward CEM reached 20.0% and 0.0%. Real-time sampling viability therefore depends on shrinking the Level-1 search space to 4-D (2-DOF × $H_1 = 2$).
+    </p>
+  </MechanismRow>
+
+  <MechanismRow title="Abstraction is not a free lunch">
+    <p>
+      On OGBench Cube (used as a negative control for manipulation), $-\rho_S$ decreased with depth ($0.537 \to 0.405 \to 0.346$), pulling flat projected SR down from 30.0% to 16.0% and 10.0%. Higher latent levels only help when task structure supports smooth geometric cost-to-go.
+    </p>
+  </MechanismRow>
+
+  <MechanismRow title="Active closed-loop hypotheses" isLast={true}>
+    <p>
+      Both persistence-gated residual reuse and the $\le 180$ ms closed-loop replanning target remain active thesis hypotheses rather than achieved results. They are scheduled for evaluation on a held-out P-shaped corridor across 50 MuJoCo episodes and 10–15 physical JetAuto runs.
+    </p>
+  </MechanismRow>
+</div>
 
 ## Next Question
 
