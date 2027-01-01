@@ -3,5 +3,12 @@
   "framework": "astro",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/projects/project-garda-igor",
+      "destination": "/projects/project-igor",
+      "permanent": true
+    }
+  ]
 }

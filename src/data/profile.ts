@@ -54,7 +54,7 @@ export const profile = {
   heroFooterRight: 'GPA 3.88 / 4.00',
   extendedBio: [
     'I am an undergraduate researcher in Computer Science at the School of Electrical Engineering and Informatics (STEI), Institut Teknologi Bandung. My focus is representation learning, world models, model architecture, and decision-making algorithms: building learned systems that plan reliably and generalize beyond the lab.',
-    'My B.Sc. thesis studies map-free visual navigation with Hierarchical JEPA (H-JEPA), profiling how planning algorithms and compact latent representations behave under tight compute budgets. Across team projects, I lead the algorithmic, learning, and evaluation layers, including dual-UAV cooperative VLA guidance (MIKASA-VLA), PPO-based flight control and domain randomization (uav-controller-drl), curriculum RL and Control Barrier Function safety modeling (Project GARDA, alongside teammates building the FPGA and 130 nm ASIC layers), and a 40+ member national robotics team (KRAI 2026).',
+    'My B.Sc. thesis studies map-free visual navigation with Hierarchical JEPA (H-JEPA), profiling how planning algorithms and compact latent representations behave under tight compute budgets. Across team projects, I lead the algorithmic, learning, and evaluation layers, including dual-UAV cooperative VLA guidance (MIKASA-VLA), PPO-based flight control and domain randomization (uav-controller-drl), curriculum RL and Control Barrier Function safety modeling (Project IGOR, alongside teammates building the FPGA and 130 nm ASIC layers), neural obstacle-avoidance control for a 0.4 mW power-line drone chip (Project GARDA), and a 40+ member national robotics team (KRAI 2026).',
   ],
   thesis: {
     title: 'Edge Map-Free Visual Navigation with Hierarchical JEPA',
@@ -111,8 +111,15 @@ export const profile = {
   honors: [
     {
       year: '2026',
-      title: '2nd Place IC Design (International Scope)',
-      context: 'PERURI Chip Hackathon 2026, Team iSeeDesignITB',
+      title: '2nd Place, IC Design (International Scope)',
+      context: 'PERURI Chip Hackathon 2026, Team iSeeDesignITB (Project IGOR)',
+      detail: '2nd of 98 teams across 41 universities.',
+    },
+    {
+      year: '2026',
+      title: '3rd Place (1,026 Registered Teams)',
+      context: 'SENO Hackathon at KSTI 2026, Team iSeeDesignITB (Project GARDA)',
+      detail: 'Only all-undergraduate team on the podium; exhibited at ITS Surabaya (Nov 10–13, 2026).',
     },
     {
       year: '2026',
